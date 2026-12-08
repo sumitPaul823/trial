@@ -1,0 +1,32 @@
+name: Deploy to server
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Safety check
+        run: |
+          case "${{ secrets.DEPLOY_PATH }}" in
+            */wp-content/themes/?*/) echo "Path OK" ;;
+            *) echo "DEPLOY_PATH must be a theme folder"; exit 1 ;;
+          esac
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy theme
+        run: |
+          rsync -avz --delete \
+            --exclude='.git*' --exclude='.github' --exclude='node_modules' \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}
