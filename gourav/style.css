@@ -19,3 +19,5 @@ WPVibe: yes
 html {
 	scroll-behavior: smooth;
 }
+:root {
+--bg: #fff;}
