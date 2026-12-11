@@ -10,12 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Safety check
-        run: |
-          case "${{ secrets.DEPLOY_PATH }}" in
-            */wp-content/themes/?*/) echo "Path OK" ;;
-            *) echo "DEPLOY_PATH must be a theme folder"; exit 1 ;;
-          esac
+ 
 
       - name: Set up SSH
         run: |
@@ -24,9 +19,16 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Deploy theme
+      - name: Safety check
         run: |
-          rsync -avz --delete \
+          case "${{ secrets.DEPLOY_PATH }}" in
+            */wp-content/themes/) echo "Path OK" ;;
+            *) echo "DEPLOY_PATH must end with /wp-content/themes/"; exit 1 ;;
+          esac
+
+      - name: Deploy themes
+        run: |
+          rsync -avz \
             --exclude='.git*' --exclude='.github' --exclude='node_modules' \
             -e "ssh -p ${{ secrets.SSH_PORT }}" \
             ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}
