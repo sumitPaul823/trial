@@ -22,7 +22,7 @@ $gourav_search = ( null === $gourav_search ) ? true : (bool) $gourav_search;
 
 <a class="g-skip" href="#main"><?php esc_html_e( 'Skip to content', 'gourav' ); ?></a>
 
-<header class="g-header" data-header data-tone="<?php echo esc_attr( $gourav_tone ); ?>">
+<header class="g-header main" data-header data-tone="<?php echo esc_attr( $gourav_tone ); ?>">
 	<div class="g-header__inner">
 		<a class="g-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 			<?php
